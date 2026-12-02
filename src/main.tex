@@ -1,0 +1,823 @@
+\documentclass[aspectratio=169]{beamer}
+%\documentclass{beamer}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{babel}[french]
+\usepackage[T1]{fontenc}
+
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill%
+  \usebeamercolor[fg]{page number in head/foot}%
+  \usebeamerfont{page number in head/foot}%
+  \ifnum\insertframenumber=1\else\the\numexpr\insertframenumber-1\relax\fi%
+  \kern2pt\vskip2pt%
+}
+
+\newcommand{\cmd}[1]{%
+    \tikz[baseline=(cmd.base)]{
+        \node[
+            fill=gray!25,
+            rounded corners=2pt,
+            inner xsep=3pt,
+            inner ysep=3pt
+        ] (cmd) {\texttt{\small #1}};
+    }%
+}
+
+\usetikzlibrary{positioning, arrows.meta, fit}
+\definecolor{gitblue}{RGB}{0, 102, 204}
+\tikzset{
+  invisible/.style={opacity=0, text opacity=0},
+  visible on/.style={alt={#1{}{invisible}}},
+  alt/.code args={<#1>#2#3}{%
+    \alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}%
+  },
+}
+\tikzset{
+  commit/.style={circle, draw, fill=white, minimum size=9mm,
+                 font=\ttfamily\footnotesize, inner sep=1pt},
+  branch/.style={rectangle, rounded corners=2pt, draw=gitblue, fill=gitblue!15,
+                 font=\ttfamily\footnotesize\bfseries, inner sep=3pt},
+  parent/.style={-{Stealth[length=2.5mm]}, thick},
+}
+
+
+
+\title{Guidance Informatique \\ 
+Introduction à Git}
+\date{Décembre 2026}
+\author{
+Département d'Informatique \\
+Université Libre de Bruxelles\\
+\vspace{4em}
+Antoine \& Xhulio
+}
+%\institute
+\begin{document}
+
+\begin{frame}
+\titlepage
+    \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north west, xshift=0.05cm, yshift=-0.05cm] at (current page.north west)
+            {\includegraphics[height=1.8cm]{assets/ulb.png}};
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Préliminaires}
+    \begin{itemize}\setlength{\itemsep}{1em}
+        \item Cette séance est organisée dans le cadre des guidances par les étudiants-assistants
+        \item Elle est en collaboration avec les cours \cmd{INFO-F106} et \cmd{INFO-F209}
+        \item Les slides et exemples sont disponibles sur la page UV \textbf{SAA | Guidance en Informatique}, pas besoin de prendre des photos :)
+        \item Il est accessible via le lien suivant: \href{https://uv.ulb.ac.be/course/view.php?id=96302}{\textcolor{blue}{https://uv.ulb.ac.be/course/view.php?id=96302}}
+        \item Un formulaire d'utilisation de \texttt{Git} est également disponible, en Français et en Anglais
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Plan}
+    \begin{enumerate}
+        \setlength{\itemsep}{1em}
+        \item Présentation de \texttt{Git} et installation
+        \item Opérations de base : \cmd{init}, \cmd{add}, \cmd{commit}, \cmd{status}, \cmd{log}
+        \item Branches et collaboration: \cmd{branch}, \cmd{checkout}, \cmd{merge}
+        \item \textit{Remotes} ou dépôts distants : \cmd{clone}, \cmd{remote}, \cmd{push}, \cmd{pull}
+        \item Conseils pratiques
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Guidances}
+    \vspace{1em}
+    \small Nous vous remercierons de scanner ce QR-Code avec votre téléphone et de compléter le formulaire!
+    \vspace{1em}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.3\textwidth]{assets/Guidance-QR-code.png}
+        \caption{QR-Code Guidances Informatique}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Qu'est ce que Git ?}
+    \begin{itemize}
+        \setlength{\itemsep}{1em}
+        \item \textbf{Wikipédia}: "Git est un logiciel de gestion de versions décentralisé."
+        \item C'est donc un \texttt{programme}, téléchargeable depuis Internet.
+        \item Il est utilisé pour gérer des versions de projets.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Comment fonctionne Git ?}
+    \begin{itemize}
+        \setlength{\itemsep}{0.5em}
+        \item \textbf{Rappel:} Git est un système de gestion de versions, il permet de suivre les modifications apportées à un projet
+        \item Chaque sauvegarde, appelée \cmd{commit}, enregistre un état du projet à un instant donné
+        \item On peut consulter l'historique des modifications et revenir à une version précédente
+        \item Plusieurs personnes peuvent travailler sur le même projet en parallèle grâce aux \textit{branches}
+        \item Git permet également de partager son travail avec d'autres personnes via des plateformes comme \textbf{GitHub} ou \textbf{GitLab}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Pourquoi Utiliser Git?}
+    \begin{itemize}
+        \setlength{\itemsep}{1em}
+        \item \textbf{Wikipédia}: Depuis les années 2010, il s’agit du logiciel de gestion de versions le plus populaire dans le développement logiciel et web, qui est utilisé par \textbf{12 millions de personnes}
+        \item \textbf{Utile} pour le travail en solo
+        \item \textbf{Nécessaire} pour le travail en groupe
+        \item Nos expériences personnelles...
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Installation de Git}
+    \begin{itemize}
+        \item Lien de téléchargement: \href{https://git-scm.com/install/}{\textcolor{blue}{https://git-scm.com/install/}}
+        \item Sélectionner son système d'exploitation (Linux/MacOS/Windows)
+        \item Vérifiez que git est bien installé via la commande \cmd{git -v}
+    \end{itemize}
+    \centering
+    % Top row
+    \begin{columns}
+        \column{0.4\textwidth}
+        \begin{figure}\centering
+        \includegraphics[width=\linewidth]{assets/install-git-windows.png}
+        \small{Installation avec Windows}
+        \end{figure}
+
+        \column{0.5\textwidth}
+        \begin{figure}\centering
+        \includegraphics[width=\linewidth]{assets/install-git-linux.png}
+        \small{Installation avec Linux/MacOS}
+        \end{figure}
+    \end{columns}
+    \footnote{\quad Pour Windows, vérifiez bien que vous avez coché la case \cmd{add to PATH}}.
+\end{frame}
+
+\begin{frame}{Quelques commandes utiles}
+    Dans un terminal (ou invite de commandes) :
+    \vspace{2em}
+    \begin{itemize}
+        \setlength{\itemsep}{1em}
+        \item Utilisez \cmd{cd} (\textit{Change Directory}) et \cmd{ls} (\textit{List}) pour naviguer sur votre ordinateur
+        \item Pour vider la fenêtre du terminal, utilisez \cmd{clear}
+        \item Sous Windows, utilisez \cmd{dir} au lieu de \cmd{ls}, et \cmd{cls} au lieu de \cmd{clear}
+        %TODO: ls marche dans le powershell, et par défaut sur w11 c'est le powershell il me semble - en vrai oui mais si tu utilises cmd ça marche pas ls, c une macro de dir
+    \end{itemize}
+    \vspace{4em}
+    On gagne toujours du temps à apprendre correctement !
+\end{frame}
+
+
+
+\begin{frame}{Configurons brièvement Git}
+    \begin{itemize}
+        \item Il est nécessaire de configurer \texttt{git} afin de pouvoir identifier l'auteur des changements dans un projet
+        \item Vous pouvez modifier ces paramètres à tout moment
+    \end{itemize}
+    \vspace{3em}
+    \begin{enumerate}
+        \item Configurez l'utilisateur: \cmd{git config $--$global user.name "John Doe"}
+        \item Configurez l'email: \cmd{git config $--$global user.email "john@example.com"}
+    \end{enumerate}
+    \vspace{3em}
+    \small Vérifiez votre configuration en utilisant \cmd{git config $--$list} !
+\end{frame}
+
+\begin{frame}{Initialiser un repository via \cmd{git init}}
+    \begin{itemize}
+        \item Utilisez \texttt{git init} dans le dossier de votre projet
+        \item Un dossier \texttt{.git/} est normalement apparu dans votre projet!
+        \item Il contient l'historique de votre projet ainsi que d'autres informations utiles à \texttt{git}
+    \end{itemize}
+    \begin{figure}\centering
+        \includegraphics[width=0.7\linewidth]{assets/git-init.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Tracking via \cmd{git add}}
+    \begin{itemize}
+        \item Pour ajouter (suivre) un fichier, on peut utiliser \cmd{git add ./mon-fichier}
+        \item Pour ajouter (suivre) tout les fichiers d'un projet, on peut utiliser \cmd{git add .}
+        \item Si vous souhaitez vérifier l'état de votre projet, utilisez \cmd{git status}
+    \end{itemize}
+        \begin{columns}
+        \column{0.47\textwidth}
+        \begin{figure}\centering
+        \includegraphics[width=\linewidth]{assets/add-unstaged.png}
+        \small{Fichier non-suivi (en \textcolor{red!70!black}{\textbf{rouge}})}
+        \end{figure}
+
+        \column{0.53\textwidth}
+        \begin{figure}\centering
+        \includegraphics[width=\linewidth]{assets/add-staged.png}
+        \small{Fichier suivi (en \textcolor{green!50!black}{\textbf{vert}})}
+        \end{figure}
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Les états d'un fichier}
+\centering
+\begin{tikzpicture}[
+    etat/.style={draw, rounded corners, align=center, minimum width=2.5cm, minimum height=1.2cm},
+    rouge/.style={fill=red!8,   draw=red!70!black},
+    vert/.style={fill=green!10, draw=green!50!black},
+    gris/.style={fill=gray!10,  draw=gray, text=gray!70!black},
+    bleu/.style={fill=blue!6,   draw=blue!50!black},
+    lbl/.style={font=\ttfamily\small},
+    petit/.style={font=\ttfamily\footnotesize},
+    >=stealth, thick
+  ]
+  \node[etat, rouge] (un) at (0,0)  {\textbf{Untracked}\\\footnotesize non suivi};
+  \node[etat, minimum height=0.9cm] (ig) at (0,-1.8)
+        {\textbf{Ignored}\\\footnotesize ignoré (\texttt{.gitignore})};
+  \node[draw, dashed, rounded corners, fit=(un)(ig), inner sep=6pt,
+        label={[font=\footnotesize]below: \textbf{Untracked} (non suivis)}] {};
+
+  %\pause
+  \node[etat]  (cl) at (3.6,0)  {\textbf{Unmodified}\\\footnotesize à jour};
+  \node[etat, rouge] (mo) at (7.4,0)  {\textbf{Modified}\\\footnotesize modifié};
+  \draw[->] (cl) -- node[above, font=\footnotesize] {édition} (mo);
+
+  %\pause
+  \node[etat, vert]  (sg) at (11.2,0) {\textbf{Staged}\\\footnotesize indexé};
+  \draw[->] (mo) -- node[above, petit] {git add} (sg);
+  \draw[->] (sg.south west) to[bend left=45]
+        node[below, font=\footnotesize] {édition} (mo.south east);
+  \node[draw, dashed, rounded corners, fit=(cl)(mo)(sg), inner sep=8pt,
+        label={[anchor=south west, font=\footnotesize]north west:\textbf{Tracked} (suivis)}] {};
+
+  %\pause
+  \draw[->] (un) to[bend left=35] node[above, lbl] {\cmd{git add}} (sg);
+  \draw[->, blue!50!black] (sg.south) -- ++(0,-1.6)
+        node[below, align=center, font=\small] {commit du/des\\fichiers concernés possible};
+  \draw[<-] (cl.south) -- ++(0,-1.6)
+        node[below, align=center, font=\small] {état après\\un \cmd{git commit}};
+\end{tikzpicture}
+
+%\pause
+\vspace{1em}
+{\footnotesize \cmd{git status} :
+\textcolor{red!70!black}{\textbf{rouge}} = pas dans le prochain commit,
+\textcolor{green!50!black}{\textbf{vert}} = sera dans le prochain commit}
+\end{frame}
+\begin{frame}{Enregistrer des modifications via \cmd{git commit} (i)}
+    \begin{itemize}
+        \item \cmd{commit} est la commande \texttt{git} qui vous permet d'enregistrer vos modifications
+        \item Concrètement, les fichiers ajoutés (suivis) via git \cmd{add} seront ajoutés dans enregistré dans votre \textbf{repository} (\texttt{.git/})
+        \item Chaque commit peut être nommé, pour pouvoir comprendre la nature de la modification
+    \end{itemize}
+    \vspace{2em}
+    Vous devriez absolument donner des noms \textbf{courts} et \textbf{clairs} à vos commits. Également, en règle générale, un commit = \textbf{une} feature.
+    \vspace{1em}
+    \begin{itemize}
+        \item \textbf{Mauvais:} \textcolor{yellow!70!black}{8fdf60b} \texttt{bunch of stuff}
+        \item \textbf{Bon:} \textcolor{yellow!70!black}{4edfa77} \texttt{search method for query media objects}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Enregistrer des modifications via \cmd{git commit} (ii)}
+    \begin{itemize}
+        \item Utilisez \cmd{git commit -m "message"} pour effectuer un \texttt{commit} avec le nom "\textbf{message}"
+        \item \texttt{Git} vous précise le nombre de \textbf{fichiers ajoutés}, le nombre de \textbf{lignes insérées} (+) et le nombre de \textbf{lignes supprimées} (-)
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Workflow Git}
+    \centering
+    \begin{tikzpicture}[
+        zone/.style={draw, rounded corners, align=center, minimum width=3.5cm, minimum height=1.6cm},
+        rouge/.style={fill=red!8,   draw=red!70!black},
+        vert/.style={fill=green!10, draw=green!50!black},
+        lbl/.style={font=\ttfamily\small},
+        >=stealth, thick
+      ]
+      \node[zone, rouge] (wd) at (0,0)    {\textbf{Working directory}\\\footnotesize mes fichiers};
+      \node[zone, vert]  (st) at (5.3,0)  {\textbf{Staging}\\\footnotesize ce qui ira dans\\\footnotesize le prochain commit};
+      \node[zone]        (rp) at (10.8,0) {\textbf{Repository}\\\footnotesize \texttt{.git}};
+    
+      % aller
+      \draw[->] (wd) -- node[above, lbl] {git add} (st);
+      \draw[->] (st) -- node[above, lbl] {git commit} (rp);
+    
+      % retirer de l'index (sans perte)
+      \draw[->] (st.south west) to[bend left=25]
+            node[below, lbl, align=center] {git restore -{}-staged\\\footnotesize\rmfamily (modifs conservées)} (wd.south east);
+    
+      % annuler les modifs (destructif)
+      \draw[->, red!70!black] (st.south) -- ++(0,-1.6) -| (wd.south)
+            node[pos=0.2, below, lbl, align=center, text=red!70!black]
+            {git restore\\\footnotesize\rmfamily\bfseries ! supprime les modifs !};
+    \end{tikzpicture}
+
+    \vspace{1.5em}
+    \begin{itemize}
+      \item \cmd{git add} est nécessaire à chaque changement !
+      \item \cmd{git restore $--$staged} retire de \textit{Staging} \textbf{sans perdre} les modifications
+      \item \cmd{git status} permet de voir \textbf{l'état actuel}, à utiliser sans modération
+    \end{itemize}
+\end{frame}
+
+% \begin{itemize}
+%   \item Par défaut, un fichier est \textbf{untracked} (ou \textbf{ignored} s'il est dans \texttt{.gitignore})
+%   \item Un fichier \textbf{tracked} n'est pas forcément modifié : les fichiers \textbf{unmodified} n'apparaissent pas dans \cmd{git status}
+%   \item Un fichier peut être \textbf{staged} et \textbf{modified} à la fois : \cmd{git add} capture une \emph{version}, pas le fichier
+% \end{itemize}
+
+\begin{frame}{Historique via \cmd{git log} (i)}
+%% Fix le contenu de l'example
+\begin{texttt}
+[user@machine] git log \\
+\vspace{.2cm}
+commit 10329794414ae226f1286eca762378f3607bcc57 (HEAD -> master) \\
+Author: user <user@localhost> \\
+Date:   Sun Nov 29 10:34:40 2026 +0100 \\
+\vspace{.2cm}
+\hspace{.5cm}    <Message>
+\end{texttt}
+\vspace{.5cm}
+
+\centering
+\begin{tikzpicture}
+    \node[commit] (a) at (0,0) {ae31b};
+    \node[commit] (b) at (3,0) {51cb3};
+    \node[commit] (c) at (6,0) {9a34a};
+    \draw[parent] (b) -- (a);
+    \draw[parent] (c) -- (b);
+    \node[branch, above=5mm of c] (main) {HEAD};
+    \draw[gitblue, thick] (main) -- (c);
+    \node[font=\footnotesize, below=3mm of a] {plus ancien};
+    \node[font=\footnotesize, below=3mm of c] {plus récent};
+\end{tikzpicture}
+%\pause
+
+\vspace{.5cm}
+Hash = identifiant d'un commit (ex : 10329794414ae226f1286eca762378f3607bcc57)
+Parfois, le hash est abrégé  (ex : 1032979)
+\end{frame}
+
+\begin{frame}{Historique via \cmd{git log} (ii)}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{assets/git-log.png}
+    \label{fig:placeholder}
+\end{figure}
+Variantes utiles : 
+\begin{itemize}
+    \item \cmd{git log ---oneline} : Version plus courte à lire
+    \item \cmd{git log ---graph ---oneline ---decorate} : Version qui affiche les branchements
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Exercice 1}
+    \begin{itemize}
+        \setlength{\itemsep}{1em}
+        \item Créez un nouveau dossier (nommez le comme vous le souhaitez)
+        \item Initialisez un \textbf{repository} \texttt{git}
+        \item Ajoutez un fichier dans votre dossier, suivez le et commitez vos changements
+        \item Vérifiez ensuite les commits via \cmd{git log $--$oneline}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Branches (i)}
+    \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item Dans \texttt{Git}, il est possible de créer ce qu'on appelle des branches
+        \item Concrètement, elles permettent de travailler sur plusieurs versions du projet en même temps
+        \item Chaque branche possède son point de départ dans l'historique des versions du projet
+        \item Un projet possède par défaut une branche, \cmd{main} ou \cmd{master} par convention
+        \item Il est possible de fusionner (merge) une branche dans une autre
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Branches (ii)}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1cm and 1.5cm
+    ]
+        % nodes
+        \node[commit] (a) at (0,0) {a1b2c};
+        \node[commit] (b) at (3,0) {d4e5f};
+        \node[commit] (merge) at (9,0) {m1234};
+        \node[commit] (c) at (4.5,1.5) {f1234};
+        \node[commit] (d) at (6.5,1.5) {f5678};
+        \node[commit] (e) at (4.5,-1.5) {h1234};
+        \node[commit] (f) at (6.5,-1.5) {h5678};
+
+        % edges
+        \draw[parent] (a) -- (b);
+        \draw[parent] (b) -- (c);
+        \draw[parent] (c) -- (d);
+        \draw[parent] (b) -- (e);
+        \draw[parent] (e) -- (f);
+        \draw[parent] (d) -- (merge);
+        \draw[parent] (f) -- (merge);
+
+        % labels
+        \node[branch, above=4mm of c] {feature};
+        \node[branch, below=4mm of e] {hotfix};
+        \node[branch, below=4mm of merge] {main};
+        \node[branch, above=4mm of merge] (head) {HEAD};
+
+        % head
+        \draw[gitblue, thick] (head) -- (merge);
+
+    \end{tikzpicture}
+
+    \begin{itemize}
+        \item On crée 2 branches: \textbf{feature} et \textbf{hotfix}
+        \item Les branches sont ensuite fusionnées (merge) dans \cmd{main}
+    \end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Branches (iii)}
+    \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item Pour créer une branche, utilisez \cmd{git switch -c NAME}. \cmd{-c} permet d'automatiquement basculer sur cette nouvelle branche
+        \item Vous pouvez changer de branche en utilisant \cmd{git switch BRANCH}
+        \item \cmd{git status} vous permet également de savoir sur quelle branche vous vous situez
+        \item Vous pouvez lister les branches de votre projet avec \cmd{git branch -a}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Merge}
+    \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item Pour \textbf{fusionner} (merge) des branches, utilisez \cmd{git merge BRANCH}
+        \item Ceci fusionne la branche \cmd{BRANCH} avec la branche dans laquelle vous vous situez actuellement
+        \item Quand une fusion est effectuée, un nouveau \cmd{commit}, appelé le \texttt{merge commit} est créé
+    \end{itemize}
+    \vspace{2em}
+    Parfois, un merge se passe sans problème, et la fusion est instantanée. Mais que se passe-t'il quand \texttt{Git} \textbf{ne sait pas} comment fusionner deux versions d'un même fichier?
+\end{frame}
+
+\begin{frame}{Merge Conflict (i)}
+    \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item Un \textbf{merge conflict} (conflit de fusion) survient lorsque
+        \texttt{Git} ne parvient pas à fusionner automatiquement les modifications de deux branches
+
+        \item Par exemple, deux personnes modifient la même partie d'un fichier de manière incompatible
+
+        \item \texttt{Git} ne sait pas quelle modification conserver : il demande donc à l'utilisateur de résoudre le conflit manuellement
+
+        \item Pas de panique ! Les modifications ne sont pas perdues
+    \end{itemize}
+
+    \vspace{0.5em}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1cm and 1.5cm
+    ]
+        \node[commit] (a) at (0,0) {a1b2c};
+        \node[commit] (b) at (3,0) {d4e5f};
+        \node[commit] (c) at (5,1) {f1234};
+        \node[commit] (d) at (5,-1) {h5678};
+        \node[draw=red!70, rounded corners, fill=red!10,
+              font=\small, align=center, inner sep=5pt] (conflict)
+              at (8,0) {CONFLICT};
+
+        \draw[parent] (a) -- (b);
+        \draw[parent] (b) -- (c);
+        \draw[parent] (b) -- (d);
+        \draw[red!70, thick] (c) -- (conflict);
+        \draw[red!70, thick] (d) -- (conflict);
+    \end{tikzpicture}
+
+    \vspace{0.3em}
+    \footnotesize
+    Les deux branches ont modifié le même fichier de manière incompatible.
+\end{frame}
+
+\begin{frame}[fragile]{Merge Conflict (ii)}
+    \begin{itemize}\setlength{\itemsep}{0.5em}
+        \item Lors d'un conflit, \texttt{Git} interrompt le merge et indique les fichiers concernés
+        \item Les fichiers en conflit contiennent des marqueurs permettant d'identifier les modifications contradictoires
+    \end{itemize}
+
+    \begin{block}{Fichier \texttt{hello.txt} après le conflit}
+    \begin{verbatim}
+    <<<<<<< HEAD
+    Bonjour tout le monde !
+    =======
+    Salut tout le monde !
+    >>>>>>> feature
+    \end{verbatim}
+    \end{block}
+
+    \begin{itemize}\setlength{\itemsep}{0.3em}
+        \item \cmd{$<<<<<<< HEAD$} : début de la version actuelle
+        \item \cmd{$=======$} : séparation entre les deux versions
+        \item \cmd{$>>>>>>> feature$} : fin de la version entrante
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Merge Conflict (iii)}
+    \begin{itemize}\setlength{\itemsep}{0.6em}
+        \item Pour résoudre un conflit, il faut ouvrir le fichier concerné et choisir les modifications à conserver
+        \item Il est possible de conserver l'une des deux versions, ou de combiner les deux
+        \item Il faut ensuite \textbf{supprimer les marqueurs de conflit}
+    \end{itemize}
+
+    \vspace{0.5em}
+    \textbf{Exemple :} après résolution, le fichier pourrait contenir :
+
+    \vspace{0.5em}
+    \begin{block}{Fichier \texttt{hello.txt} après résolution}
+\begin{verbatim}
+Bonjour tout le monde !
+\end{verbatim}
+    \end{block}
+
+    \begin{itemize}\setlength{\itemsep}{0.4em}
+        \item Une fois le conflit résolu, indiquez à \texttt{Git} que le fichier est prêt avec \cmd{git add FILE}
+        \item Terminez la fusion avec \cmd{git merge $--$continue}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Merge Conflict (iv)}
+    \begin{itemize}\setlength{\itemsep}{0.8em}
+        \item \cmd{git status} affiche les fichiers concernés par le conflit
+        \item \cmd{git add FILE} indique à \texttt{Git} que le conflit dans ce fichier a été résolu
+        \item \cmd{git merge $--$continue} termine la fusion après la résolution des conflits
+        \item \cmd{git merge $--$abort} annule la fusion en cours et revient à l'état précédant le merge
+    \end{itemize}
+
+    \vspace{1em}
+    \begin{alertblock}{À retenir:}
+        Un conflit n'est pas une erreur irréversible ! Il suffit de choisir les modifications à conserver, de nettoyer le fichier et de terminer la fusion
+    \end{alertblock}
+    \vspace{1em}
+    \begin{itemize}
+    \item \small{Notez que les IDE modernes possèdent un gestionnaire de conflits automatisé}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercice 2 : Merge Conflict}
+    \begin{itemize}\setlength{\itemsep}{0.1em}
+        \item Créez un repository \texttt{Git}
+        \item Ajoutez un fichier \texttt{hello.txt} contenant :
+        \texttt{Hello World!}
+        \item Effectuez un commit initial
+        \item Créez une branche \texttt{feature}
+        \item Sur \texttt{feature}, remplacez le contenu du fichier par :
+        \texttt{Hello from feature!}
+        \item Effectuez un commit
+        \item Revenez sur la branche principale (\texttt{main})
+        \item Modifiez le même fichier en remplaçant son contenu par :
+        \texttt{Hello from main!}
+        \item Effectuez un commit
+        \item Fusionnez la branche \texttt{feature} dans \texttt{main}
+        \item Résolvez le conflit et terminez la fusion
+    \end{itemize}
+
+    \vspace{1em}
+    \small Des questions ? Discutez entre vous et n'hésitez pas à nous appeler !
+\end{frame}
+
+
+\begin{frame}{Depôts distants ou \textit{remotes}}
+
+Nous avons jusqu'à présent travaillé avec git en \textit{local}, c'est-à-dire que les repositories étaient \textbf{sur nos propres machines}. Les dépots distants servent à :
+\vspace{2em}
+\begin{itemize}
+    \item \textbf{Sauvegarder}:  une copie de votre code existe sur un serveur distant
+    \item \textbf{Synchroniser}: une copie maître permet de travailler depuis plusieurs machines (PC-portable, PC-fixe, serveur, ...)
+    \item \textbf{Distribuer}: d'autres peuvent consulter votre repository et y télécharger le contenu
+    \item \textbf{Collaborer}: travailler à plusieurs sur le même repository
+    \item \textbf{Visualiser}: une interface web pour explorer l'historique et l'avancement du projet
+    \item \textbf{Gérer}: pour aller plus loin, issues, intégration et déploiement continu (CI/CD), ... 
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Introduction à GitHub}
+    \begin{itemize}
+        \item GitHub (\href{https://github.com/}{\textcolor{blue}{https://github.com/}}) est un site permettant le partage et l'hébergement du code
+        \item En particulier, il est conçu pour être compatible avec \texttt{Git}, permettant le travail en groupe
+        \item C'est le standard de l'industrie, vous l'utiliserez probablement comme portfolio dans vos entretiens futurs :)
+    \end{itemize}
+    \vspace{6em}
+    \small Vous avez le droit à la version \textbf{pro} de GitHub avec votre inscription à l'ULB! Plus d'informations \href{https://github.com/education/students}{\textcolor{blue}{sur ce lien}}!
+\end{frame}
+    
+\begin{frame}{Exemple de profil GitHub}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.6\textwidth]{assets/github-profile.png}
+        \caption{Profil GitHub typique}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Introduction à GitLab}
+    \begin{itemize}
+      \setlength{\itemsep}{\fill}
+        \item GitLab (\href{https://gitlab.com/}{\textcolor{blue}{https://gitlab.com/}}) est une autre platforme similaire à GitHub
+        \item Elle permet également le partage et l'hébergement de code
+        \item L'ULB utilise héberge une instance de GitLab, que vous pouvez accéder avec votre identifiant ULB à \href{https://gitlab.ulb.be/}{\textcolor{blue}{https://gitlab.ulb.be/}}
+        \item Vous avez par défaut un compte sur le GitLab de l'ULB, que vous serez ammenés à utiliser lors du \textbf{Projet d'Année 2} (ainsi que dans le cours de \textbf{Génie Logiciel} en \textbf{BA3})
+    \end{itemize}
+    \vspace{4em}
+    \small \textcolor{red}{Nous insistons sur l'importance de Git et GitLab pour les \textbf{BA2}, vous \textbf{devez} l'utiliser dans le cadre du projet !}
+\end{frame}
+
+\begin{frame}{Introduction à \cmd{SSH}}
+    \begin{itemize}\setlength{\itemsep}{0.8em}
+        \item \cmd{SSH} (\textit{Secure Shell}) est un protocole permettant d'établir une connexion sécurisée entre deux machines
+        \item Dans le contexte de \texttt{Git}, \cmd{SSH} permet de communiquer avec des plateformes comme \textbf{GitHub} ou \textbf{GitLab} sans devoir saisir son mot de passe à chaque opération
+        \item Pour cela, \cmd{SSH} utilise une paire de clés cryptographiques :
+        \begin{itemize}
+            \item Une \textbf{clé privée}, conservée sur votre ordinateur
+            \item Une \textbf{clé publique}, ajoutée à votre compte \textbf{GitHub} ou \textbf{GitLab}
+        \end{itemize}
+        \item La clé privée ne doit \textcolor{red!70!black}{\textbf{JAMAIS}} être partagée!
+    \end{itemize}
+    \vspace{2em}
+    \small Le programme \cmd{SSH} est par défaut présent sur vos machines (MacOS/Linux/Windows).
+\end{frame}
+
+\begin{frame}[fragile]{Créer une clé \cmd{SSH}}
+
+    \begin{itemize}\setlength{\itemsep}{0.7em}
+        \item Pour générer une nouvelle paire de clés, utilisez \cmd{ssh-keygen -t ed25519 -C "email@example.com"}
+
+        \item Appuyez sur \texttt{Enter} pour conserver l'emplacement proposé et choisissez éventuellement une phrase secrète (\textit{passphrase})
+
+        \item Deux fichiers sont créés :
+        \begin{itemize}
+            \item \cmd{id\_ed25519} : clé privée
+            \item \cmd{id\_ed25519.pub} : clé publique
+        \end{itemize}
+    \end{itemize}
+
+    \vspace{2em}
+    \begin{alertblock}{Attention!}
+        Ne partagez jamais votre clé privée ! Seule la clé publique doit être communiquée à \textbf{GitHub} ou \textbf{GitLab}.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Utiliser votre clé publique \cmd{SSH}}
+    \begin{itemize}\setlength{\itemsep}{0.7em}
+        \item Pour affichez votre clé publique, utilisez \cmd{cat ~/.ssh/id\_ed25519.pub}
+        \item Sur Windows, son contenu se trouve généralement dans \cmd{\detokenize{C:/Users/utilisateur/.ssh}}
+        \item Copiez son contenu dans les paramètres de votre compte :
+        \begin{itemize}
+            \item \textbf{GitHub} : Settings $\rightarrow$ SSH and GPG keys.
+            \item \textbf{GitLab} : Preferences $\rightarrow$ Access $\rightarrow$ SSH Keys.
+        \end{itemize}
+        \item Vérifiez que la connexion fonctionne avec \cmd{ssh -T git@github.com}
+    \end{itemize}
+    \vspace{1em}
+    \begin{block}{Connexion réussie:}
+        \vspace{0.2em}
+        \textbf{GitHub} affiche un message du type :\\
+        \texttt{Hi username! You've successfully authenticated.}
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Addendum : GitLab ULB}
+    \begin{itemize}\setlength{\itemsep}{0.7em}
+        \item Le \textbf{GitLab} de l'ULB utilise un port \cmd{SSH} différent du port standard (30422).
+        \item Pour éviter de devoir préciser ce port à chaque connexion, créez ou modifiez le fichier de configuration \cmd{SSH} :
+        \begin{itemize}
+            \item \textbf{Linux/MacOS}: \texttt{\detokenize{~/.ssh/config}}
+            \item \textbf{Windows}: \texttt{\detokenize{C:/Users/utilisateur/.ssh/config}}
+        \end{itemize}
+        \item Ajoutez les lignes suivantes au fichier de configuration:
+\begin{verbatim}
+Host gitlab.ulb.be
+    HostName gitlab.ulb.be
+    User git
+    Port 30422
+\end{verbatim}
+        \item Vous pouvez maintenant tester votre connexion normalement via \cmd{ssh -T git@gitlab.ulb.be}, appuyer sur entrée lors du message de fingerprint
+        \item Si tout fonctionne, \textbf{GitLab} devrait afficher: \texttt{Welcome to GitLab, @username!}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Exercice 3}
+    \begin{itemize}
+        \item Créez une clé \cmd{SSH}
+        \item Lisez votre clé \textbf{publique}
+        \item Créez un compte \textbf{GitHub} ou connectez-vous sur votre compte \textbf{GitLab ULB} (\href{https://gitlab.ulb.be/}{\textcolor{blue}{gitlab.ulb.be}})
+        \item Renseignez votre clé publique \cmd{SSH} dans les paramètres
+        \item Si vous utilisez GitLab, modifiez votre fichier de configuration
+        \item Vérifiez que tout fonctionne bien en utilisant, en fonction:
+            \begin{itemize}
+                \item Pour \textbf{GitHub}: \cmd{ssh -T git@gitlab.ulb.be}
+                \item Pour \textbf{GitLab}: \cmd{ssh -T git@github.com}
+            \end{itemize}
+    \end{itemize}
+    \vspace{1em}
+    \small Nous vous conseillons de faire la manipulation pour \textbf{GitLab} pendant cette séance, et pour \textbf{GitHub} chez vous, car vous serez amenés à utiliser le \textbf{GitLab} de l'ULB dans le cadre du cours \cmd{INFO-F209}.
+\end{frame}
+
+% super je te laisse faire ces slides pour l'instant :3
+% Yes, à plus !
+
+\begin{frame}{Gestion d'un \cmd{remote} (i)}
+
+    Deux possibilités :
+    \vspace{1em}
+    \begin{enumerate}
+        \item Votre repository est \textbf{local} (= créé avec \cmd{git init}) $\longrightarrow$ vous souhaitez le mettre en ligne
+        \vspace{1em}
+        \item Vous souhaitez travailler sur un repository existant $\longrightarrow$ télécharger une copie locale via \cmd{git clone git@github.com/username/repo.git}
+    \end{enumerate}
+    \vspace{2em}
+    $\longrightarrow$ (1) Pour mettre en ligne un repository local, nous allons utiliser \cmd{git remote}
+
+\end{frame}
+
+\begin{frame}{Gestion d'un \cmd{remote} (ii)}
+    À partir d'un repository local:
+    \vspace{0.5em}
+    \begin{enumerate}
+        \setlength{\itemsep}{0.5em}
+        \item Créez un \textit{remote repository} sur \href{https://github.com}{\textcolor{blue}{github.com}} ou \href{https://gitlab.ulb.be}{\textcolor{blue}{gitlab.ulb.be}} via le site web et donnez lui un nom. Vous pouvez ajouter une description, et changer sa visibilité (privé/publique)
+        \item En local, étant donné un repo existant, pointez vers le remote via\footnote{Pour le GitLab ULB, on utilise git@gitlab.ulb.be} \cmd{git remote add origin git@github.com:username/repo.git}
+        \item Renommez la branche en \texttt{main} ou \texttt{master} (défaut sur Github) en utilisant \cmd{git branch ---move main}
+        \item Envoyez la branche locale \texttt{main} vers le dépôt distant \texttt{origin}. Utilisez \cmd{git push ---force ---set-upstream origin main}\footnote{On ajoute \texttt{---force} car il s'agit du premier push qu'on fait dans le repository distant.}
+    \end{enumerate}
+    \vspace{1em}
+    Consultez les changements appliqués au remote sur : \href{https://github.com}{\textcolor{blue}{github.com}} ou \href{https://gitlab.ulb.be}{\textcolor{blue}{gitlab.ulb.be}} !  
+\end{frame}
+
+\begin{frame}{Les commandes \cmd{pull} et \cmd{push}}
+
+\begin{itemize}
+    \item \texttt{Pull}:  récupérer les modifications présentes sur le dépôt distant \textbf{avant de travailler ou avant de push}
+    \item \texttt{Push}: on l'utilise quand on veut \textbf{envoyer ses commits} locaux vers le dépôt distant \texttt{remote}
+\end{itemize}
+
+\vspace{1em}
+
+En pratique:
+\begin{itemize}
+  \item \cmd{git pull origin main}
+  \item \cmd{git push origin main}
+\end{itemize}
+\vspace{2em}
+Comme \texttt{origin} et \texttt{main} sont définis par défaut (grâce à \cmd{---set-upstream}), on peut simplement écrire \cmd{git pull} et  \cmd{git push}.
+\end{frame}
+
+\begin{frame}{Quelques principes pour collaborer efficacement}
+
+
+\begin{enumerate}
+    \item Établir des règles de base communes à tous
+    \item Éviter de faire des commits directs sur la branche \texttt{main}
+    \item Créer une branche par fonctionnalité. Par exemple: \texttt{feature-1}
+    \item Travailler et commit sur cette même branche
+    \item Mettre à jour sa branche \textbf{très souvent}: \cmd{git merge main}
+    \item Lorsqu'on a terminé d'écrire une fonctionnalité, on la merge: \cmd{git merge feature-1}
+    \item Lorsque la fonctionnalité est terminée, on n'utilise plus la branche
+\end{enumerate}
+\vspace{2em}
+\centering \textcolor{red}{Le procédé n'est pas complexe; si vous respectez ces \textbf{règles simples}, cela devrait \textbf{bien se passer} en groupe :)}
+\end{frame}
+
+
+\begin{frame}{Quelques conseils généraux}
+
+\begin{itemize}
+  \item \textcolor{red}{\textbf{Attention}} : gardez vos repos sur GitHub et GitLab ULB en \textbf{privés} pour les projets universitaires sous peine de possibles sanctions (plagiat)
+  \item Faites des commits \textbf{petits (mais pas trop) et fréquents}, avec des messages clairs
+  \item Faites un \cmd{git pull} avant de commencer à travailler
+  \item Ne faites jamais de \textbf{commit} de mots de passe, clés, tokens ou secrets
+  \item Utilisez le fichier \texttt{.gitignore} pour exclure les fichiers inutiles (binaires, fichiers temporaires, dossiers de compilation) et les fichiers sensibles (DB, .env, ...)
+  \item Utilisez \cmd{git status} sans modération
+  \item Continuez à apprendre et à expérimenter :)
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Ressources bibliographiques}
+
+\begin{itemize}
+    \item Formulaire avec les commandes, joint à cette présentation
+    \item Site officiel (avec documentation): \href{https://git-scm.com/}{\textcolor{blue}{https://git-scm.com/}}
+    \item Livre: Pro Git, Scott Chacon \href{https://git-scm.com/book/en/v2}{\textcolor{blue}{https://git-scm.com/book/en/v2}}
+    \item Vidéos: \href{https://www.youtube.com/watch?v=-iWaarLI7zI}{\textcolor{blue}{Visually Explained}}, \href{https://youtube.com/playlist?list=PLlcnQQJK8SUjuzpRx0U-VEUzhmJD7vGbO&si=a2haIMrEw2UdLuwJ}{\textcolor{blue}{Git, Engineer Man}}, \href{https://missing.csail.mit.edu/2026/version-control/}{\textcolor{blue}{Missing CS Semester, MIT}}
+    \item S'exercer avec les branches: \href{https://learngitbranching.js.org/}{\textcolor{blue}{https://learngitbranching.js.org/?locale=fr\_FR}} 
+    \item Tout premier commit de l'histoire de Git par \href{https://github.com/git/git/tree/e83c5163316f89bfbde7d9ab23ca2e25604af290}{\textcolor{blue}{Linus Torvalds!}}
+\end{itemize}
+    
+\end{frame}
+
+%git remote --set-upstream origin main
+
+%git push origin main 
+
+%ou git push --set-upstream --force origin main
+
+% ssh
+% concept origin
+%origin/main
+%main
+
+\end{document}
+
+
